@@ -1,7 +1,5 @@
 # Casino Edu
 
-Учебный симулятор на Go по заданию [гошка.pdf](гошка.pdf). Структура сервисов следует [DALLAC/url-shortener](https://github.com/DALLAC/url-shortener). Все расчёты идут в виртуальных фишках.
-
 ## Запуск
 
 Нужны Go 1.27.1+, Docker Compose v2, Make и OpenSSL с поддержкой `-addext`. Команды выполняются из корня проекта.
