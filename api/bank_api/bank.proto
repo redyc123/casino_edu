@@ -1,13 +1,31 @@
 syntax = "proto3";
 package bank.v1;
+
 option go_package = "github.com/redyc123/casino_edu/internal/pb/bank_api";
 service BankService {
- rpc GetBalance(Account) returns (Balance);
- rpc GetOperation(OperationRequest) returns (Operation);
- rpc ListTransactions(Account) returns (Transactions);
+  rpc GetBalance(Account) returns (Balance);
+  rpc GetOperation(OperationRequest) returns (Operation);
+  rpc ListTransactions(Account) returns (Transactions);
 }
-message Account { string user_id = 1; }
-message Balance { int64 balance = 1; }
-message OperationRequest {string user_id = 1; string operation_id = 2;}
-message Operation {string operation_id = 1; string round_id = 2; string type = 3; int64 amount = 4; string status = 5; string reason = 6; string created_at = 7;}
-message Transactions {repeated Operation items = 1;}
+message Account {
+  string user_id = 1;
+}
+message Balance {
+  int64 balance = 1;
+}
+message OperationRequest {
+  string user_id = 1;
+  string operation_id = 2;
+}
+message Operation {
+  string operation_id = 1;
+  string round_id = 2;
+  string type = 3;
+  int64 amount = 4;
+  string status = 5;
+  string reason = 6;
+  string created_at = 7;
+}
+message Transactions {
+  repeated Operation items = 1;
+}

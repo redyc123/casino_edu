@@ -23,6 +23,45 @@ make down                 # остановка с сохранением дан�
 
 После изменения Go-кода повторите `make up`. Make собирает Linux-бинарники под архитектуру хоста, генерирует сертификат в build и запускает Compose. Сгенерированный Go-код gRPC включён в проект. Для изменения контракта установите protoc, protoc-gen-go и protoc-gen-go-grpc и выполните `make generate`.
 
+## PostgreSQL и Redis
+
+`make storage-up` запускает оба хранилища без приложения. Для каждого префикса
+`storage-`, `postgres-` и `redis-` доступны команды `up`, `status`, `check`,
+`logs`, `restart`, `stop` и `down`. Здесь `down` и `stop` останавливают
+выбранные контейнеры с сохранением данных. Например, `make redis-logs`
+показывает последние 100 строк и продолжает вывод до Ctrl+C.
+
+```sh
+make storage-check
+make postgres-init         # создать недостающие таблицы и индексы без запуска bank и game
+make postgres-cli          # интерактивный psql
+make postgres-tables
+make postgres-accounts     # до 50 счетов
+make postgres-operations   # последние 50 операций
+make postgres-rounds       # последние 50 раундов
+make postgres-query SQL='SELECT status, count(*) FROM rounds GROUP BY status'
+make postgres-dump         # перезаписывает build/postgres.dump, путь задаётся через DUMP
+
+make redis-cli
+make redis-info
+make redis-size
+make redis-keys PATTERN='round:*'   # без PATTERN покажет все ключи
+make redis-get KEY=rules:coin
+make redis-ttl KEY=rules:coin
+make redis-set KEY=demo VALUE=test TTL=30  # по умолчанию 60 секунд
+make redis-del KEY=demo
+```
+
+Перед сбросом или восстановлением PostgreSQL остановите приложение
+(`make down`, затем `make storage-up`). После изменения БД очистите кеш
+Redis. Журнал Kafka при этом сохраняется.
+
+```sh
+make postgres-reset CONFIRM=yes    # очистить accounts, operations и rounds
+make postgres-restore CONFIRM=yes  # заменить объекты из дампа, путь задаётся через DUMP
+make redis-flush CONFIRM=yes       # удалить все ключи текущей БД Redis
+```
+
 ## Регистрация
 
 На [главной странице](https://localhost:8443/) нажмите **Регистрация**. Заполните форму Keycloak и подтвердите создание аккаунта. После регистрации браузер вернётся в игру. Новый игрок получает роль USER, 1000 учебных фишек и пустую историю. Для повторного входа используйте **Войти**. В Swagger UI регистрация также доступна через форму входа Keycloak.
