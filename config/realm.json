@@ -1,0 +1,126 @@
+{
+  "realm": "Casino",
+  "enabled": true,
+  "accessTokenLifespan": 180,
+  "roles": {
+    "realm": [
+      {
+        "name": "USER"
+      },
+      {
+        "name": "ADMIN"
+      }
+    ],
+    "client": {
+      "bank-api": [
+        {
+          "name": "balance.read"
+        },
+        {
+          "name": "operations.read"
+        },
+        {
+          "name": "transactions.read"
+        }
+      ]
+    }
+  },
+  "clients": [
+    {
+      "clientId": "casino-web",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "https://localhost:8443/"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "game-api",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "game-api",
+      "secret": "local-game-secret",
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "bank-api",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "bank-api",
+      "bearerOnly": true
+    }
+  ],
+  "users": [
+    {
+      "id": "f43a7640-3b74-4dd1-8c37-463678845272",
+      "username": "player",
+      "firstName": "Demo",
+      "lastName": "Player",
+      "email": "player@example.org",
+      "emailVerified": true,
+      "enabled": true,
+      "realmRoles": [
+        "USER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "player",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "service-account-game-api",
+      "enabled": true,
+      "serviceAccountClientId": "game-api",
+      "clientRoles": {
+        "bank-api": [
+          "balance.read",
+          "operations.read",
+          "transactions.read"
+        ]
+      }
+    },
+    {
+      "id": "7871031f-e7cf-4005-bfb8-2e96a988ccaa",
+      "username": "tester",
+      "firstName": "Demo",
+      "lastName": "Player",
+      "email": "tester@example.org",
+      "emailVerified": true,
+      "enabled": true,
+      "realmRoles": [
+        "USER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "player",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

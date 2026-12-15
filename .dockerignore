@@ -1,0 +1,5 @@
+*
+!build/
+build/*
+!build/game-service
+!build/bank-service

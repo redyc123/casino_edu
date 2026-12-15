@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Монетка · Casino Edu</title><link rel="stylesheet" href="styles.css">
+<header><strong>◈ &nbsp; CASINO EDU</strong><button id="login">Войти</button></header>
+<main>
+<section>
+<small>СИМУЛЯТОР &nbsp; / &nbsp; 01</small>
+<h1>Монетка</h1>
+<p>Угадайте сторону и получите удвоенную ставку. Шанс выигрыша 50%.</p>
+<div id="coin">★</div>
+<p id="message" aria-live="polite">Войдите, чтобы начать игру</p>
+<form><fieldset disabled>
+<div class="choices"><label><input type="radio" name="side" value="heads" checked> Орёл</label><label><input type="radio" name="side" value="tails"> Решка</label></div>
+<label>Ставка от 1 до 100 <input name="bet" type="number" min="1" max="100" value="10" required></label>
+<button>Подбросить монету</button></fieldset></form>
+</section>
+<aside><small>УЧЕБНЫЕ ФИШКИ</small><h2 id="balance">—</h2><hr>
+<h3>История раундов</h3><div id="history">Здесь появятся ваши раунды</div></aside>
+</main><footer>Только учебные фишки. Пополнение и вывод средств недоступны.</footer>
+<script type="module" src="app.js"></script></html>

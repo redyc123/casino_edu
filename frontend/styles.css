@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+body{margin:auto;max-width:980px;background:#0e1e1b;color:#f6f4ea;padding:24px;font:16px/1.5 system-ui}
+header,fieldset>label,.choices,#history div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:32px;letter-spacing:2px}
+main{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}
+section,aside{border-radius:24px;padding:clamp(20px,4vw,36px);background:#19332d;border:1px solid #335248}
+aside{background:#122923}
+h1,h2{font-size:42px;line-height:1;margin:14px 0}
+small,strong,h2{color:#f7d58d}
+p,footer,#history{color:#b4ccc3}
+footer{padding:24px 0;font-size:14px}
+#coin{width:128px;height:128px;margin:32px auto;border:7px double #b58034;border-radius:50%;box-shadow:0 6px #9e6824,0 12px 28px #081e19;background:linear-gradient(130deg,#fff1bc,#edaf45);color:#94621e;text-align:center;font:bold 72px/114px Georgia}
+#message{text-align:center;color:#fff}
+fieldset{margin:0;padding:0;border:none;display:grid;gap:18px}
+button,input,.choices label{font:inherit;border:1px solid #52776a;color:inherit;background:#102620;padding:12px 18px;border-radius:12px}
+button,.choices label{cursor:pointer;font-weight:600}
+.choices label{flex:1;text-align:center}
+.choices label:has(:checked){background:#285546;border-color:#96ddb8}
+input{accent-color:#90e2b9}
+form button{background:#f8d38b;color:#20291e}
+fieldset:disabled{opacity:.55}
+hr,#history div{border:0;border-bottom:1px solid #335248;padding:10px 0}
+#history{max-height:430px;overflow:auto}
+@media(max-width:680px){main{grid-template-columns:1fr}body{padding:14px}}
