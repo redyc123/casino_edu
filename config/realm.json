@@ -123,5 +123,9 @@
         }
       ]
     }
+  ],
+  "registrationAllowed": true,
+  "defaultRoles": [
+    "USER"
   ]
 }

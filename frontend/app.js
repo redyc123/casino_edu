@@ -5,12 +5,12 @@ const encode = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).repl
 const random = () => encode(crypto.getRandomValues(new Uint8Array(32)))
 const message = text => $('#message').textContent = text
 let token, refresh
-async function login() {
+async function authorize(endpoint) {
   const state = random(), verifier = random()
   sessionStorage.state = state
   sessionStorage.verifier = verifier
   const code_challenge = encode(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)))
-  location.assign(oidc+'auth?'+new URLSearchParams({client_id,redirect_uri,response_type:'code',scope:'openid',state,code_challenge,code_challenge_method:'S256'}))
+  location.assign(oidc+endpoint+'?'+new URLSearchParams({client_id,redirect_uri,response_type:'code',scope:'openid',state,code_challenge,code_challenge_method:'S256'}))
 }
 async function exchange(params){
   const res = await fetch(oidc+'token',{method:'POST',body:new URLSearchParams({client_id,...params})})
@@ -61,7 +61,8 @@ $('form').onsubmit = async ev=>{
     await update()
   }catch(e){message(e.message)}finally{$('fieldset').disabled=false}
 }
-$('#login').onclick = login
+$('#login').onclick = () => authorize('auth')
+$('#register').onclick = () => authorize('registrations')
 const query = new URLSearchParams(location.search)
 if(query.has('code')){
   history.replaceState(null,'','/')
@@ -70,6 +71,7 @@ if(query.has('code')){
     const code_verifier = sessionStorage.verifier
     sessionStorage.clear()
     await exchange({grant_type:'authorization_code',code:query.get('code'),redirect_uri,code_verifier})
+    $('#register').hidden = true
     $('#login').textContent = 'Выйти'
     $('#login').onclick = ()=>location.assign(oidc+'logout?'+new URLSearchParams({client_id,post_logout_redirect_uri:redirect_uri}))
     await update()

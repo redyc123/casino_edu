@@ -24,6 +24,7 @@ services:
       KC_HOSTNAME: https://localhost:8443
       KC_PROXY_HEADERS: xforwarded
     volumes:
+      - keycloak_data:/opt/keycloak/data
       - ./config/realm.json:/opt/keycloak/data/import/realm.json:ro
   kafka:
     image: apache/kafka:3.9.1
@@ -74,4 +75,5 @@ services:
       - ./build/key.pem:/key.pem:ro
       - ./frontend:/frontend:ro
 volumes:
+  keycloak_data:
   data:
