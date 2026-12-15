@@ -32,7 +32,8 @@
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
       "redirectUris": [
-        "https://localhost:8443/"
+        "https://localhost:8443/",
+        "https://localhost:8443/swagger/oauth2-redirect.html"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256"

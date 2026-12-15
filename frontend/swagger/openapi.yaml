@@ -1,0 +1,177 @@
+openapi: 3.0.3
+info:
+  title: Casino Edu
+  version: 1.0.0
+  description: |
+    Нажмите **Authorize**, подтвердите вход через Keycloak и закройте окно кнопкой **Close**.
+    Раскройте метод и выберите **Try it out → Execute**. Начните с проверки баланса.
+
+    Каждый POST создаёт новый раунд со списанием учебных фишек.
+    Для проверки результата скопируйте roundId из ответа в GET /rounds/{roundId}.
+servers:
+  - url: /api/v1
+security:
+  - Keycloak: [openid]
+paths:
+  /players/me/balance:
+    get:
+      operationId: getBalance
+      tags: [Игрок]
+      summary: Получить баланс в учебных фишках
+      responses:
+        '200':
+          description: Текущий баланс игрока
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [balance]
+                properties:
+                  balance: {type: integer, format: int64, minimum: 0, example: 1000}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /players/me/rounds:
+    get:
+      operationId: getHistory
+      tags: [Игрок]
+      summary: Посмотреть историю от новых раундов к старым
+      parameters:
+        - name: page
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}
+      responses:
+        '200':
+          description: До 20 раундов на странице
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 20
+                items: {$ref: '#/components/schemas/Round'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /games/{gameId}/rules:
+    get:
+      tags: [Игра]
+      operationId: getRules
+      summary: Узнать правила и лимиты ставок
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema: {type: string, enum: [coin], default: coin}
+      responses:
+        '200':
+          description: Орёл (heads) или решка (tails), выплата включает ставку
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gameId: {type: string, example: coin}
+                  minBet: {type: integer, example: 1}
+                  maxBet: {type: integer, example: 100}
+                  multiplier: {type: integer, example: 2}
+                  choices:
+                    type: array
+                    items: {type: string}
+                    example: [heads, tails]
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/Missing'}
+  /rounds:
+    post:
+      tags: [Игра]
+      operationId: startRound
+      summary: Поставить фишки и начать раунд
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Bet'}
+            example: {gameId: coin, choice: heads, bet: 1}
+      responses:
+        '202':
+          description: Раунд принят, банк обрабатывает ставку
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Round'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /rounds/{roundId}:
+    get:
+      tags: [Игра]
+      operationId: getRound
+      summary: Проверить статус и результат своего раунда
+      description: Для DEBIT, CREDIT или REFUND повторите запрос через секунду.
+      parameters:
+        - name: roundId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Состояние раунда
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Round'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/Missing'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+components:
+  securitySchemes:
+    Keycloak:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://localhost:8443/realms/Casino/protocol/openid-connect/auth
+          tokenUrl: https://localhost:8443/realms/Casino/protocol/openid-connect/token
+          scopes:
+            openid: Вход игрока
+  schemas:
+    Bet:
+      type: object
+      required: [gameId, choice, bet]
+      properties:
+        gameId: {type: string, enum: [coin]}
+        choice: {type: string, enum: [heads, tails]}
+        bet: {type: integer, minimum: 1, maximum: 100}
+    Round:
+      allOf:
+        - $ref: '#/components/schemas/Bet'
+        - type: object
+          required: [roundId, status, payout, createdAt]
+          properties:
+            roundId: {type: string, format: uuid}
+            status: {type: string, enum: [DEBIT, CREDIT, REFUND, FINISHED, REJECTED, REFUNDED]}
+            payout: {type: integer, format: int64, minimum: 0}
+            outcome: {type: string, enum: [heads, tails]}
+            reason: {type: string}
+            createdAt: {type: string, format: date-time}
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: {type: string}
+  responses:
+    Unauthorized:
+      description: Повторите вход через Authorize. Токен действует 180 секунд.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Missing:
+      description: Игра или раунд не найдены
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Invalid:
+      description: Проверьте параметры запроса
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Unavailable:
+      description: Сервис временно недоступен
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}

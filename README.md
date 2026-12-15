@@ -25,6 +25,15 @@ make down                 # остановка с сохранением дан�
 
 После изменения Go-кода повторите `make up`. Make собирает Linux-бинарники под архитектуру хоста, генерирует сертификат в build и запускает Compose. Сгенерированный Go-код gRPC включён в проект. Для изменения контракта установите protoc, protoc-gen-go и protoc-gen-go-grpc и выполните `make generate`.
 
+## Проверка через Swagger UI
+
+1. Откройте [Swagger UI](https://localhost:8443/swagger/) через ссылку **API** на главной странице.
+2. Нажмите **Authorize**, оставьте `casino-web` и `openid`, поле client secret оставьте пустым. Нажмите **Authorize** в окне и войдите через Keycloak. Для тестов используйте логин `tester` и пароль `player`.
+3. Закройте диалог кнопкой **Close**. Раскройте GET /players/me/balance и нажмите **Try it out → Execute**.
+4. Выполните POST /rounds с примером на одну фишку. Скопируйте roundId из ответа 202 в GET /rounds/{roundId}. При истечении токена выберите **Authorize → Logout** и авторизуйтесь снова.
+
+[Спецификация OpenAPI](frontend/swagger/openapi.yaml) и Swagger UI 5.36.0 обслуживаются игровым сервисом на том же HTTPS-порту. Внутренние методы банка доступны только через gRPC. При обновлении ранее запущенного стенда пересоздайте dev-контейнер Keycloak командой `docker compose up -d --force-recreate --no-deps --wait keycloak`, чтобы импортировать новый redirect URI. Это завершит активные сеансы.
+
 ## API
 
 Клиент проходит Authorization Code + PKCE S256 в realm Casino через casino-web. Все REST-запросы требуют `Authorization: Bearer <access_token>` с аудиторией game-api и ролью USER или ADMIN. Владельцем служит sub токена. Обе роли видят только собственные данные.

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Casino Edu · Swagger UI</title>
+  <link rel="stylesheet" href="swagger-ui.css">
+  <style>
+    body { margin:0; background:#fafafa }
+    nav { padding:18px 4%; background:#102620; font:600 16px system-ui }
+    nav a { color:#f7d58d; text-decoration:none }
+    nav a + a { float:right; color:#96ddb8 }
+  </style>
+</head>
+<body>
+  <nav><a href="/">← Casino Edu</a><a href="openapi.yaml">OpenAPI YAML</a></nav>
+  <div id="swagger-ui"></div>
+  <script src="swagger-ui-bundle.js"></script>
+  <script>
+    const ui = SwaggerUIBundle({
+      dom_id: '#swagger-ui',
+      url: '/swagger/openapi.yaml',
+      validatorUrl: null,
+      deepLinking: true,
+      oauth2RedirectUrl: location.origin + '/swagger/oauth2-redirect.html'
+    })
+    ui.initOAuth({
+      clientId: 'casino-web',
+      appName: 'Casino Edu',
+      scopes: ['openid'],
+      usePkceWithAuthorizationCodeGrant: true
+    })
+  </script>
+</body>
+</html>
