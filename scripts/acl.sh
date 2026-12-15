@@ -9,3 +9,6 @@ for pair in 'commands game bank' 'results bank game'; do
   ./kafka-acls.sh $broker --add --allow-principal User:$2 --operation Write --topic "$topic"
   ./kafka-acls.sh $broker --add --allow-principal User:$3 --consumer --topic "$topic" --group "$3"
 done
+./kafka-acls.sh $broker --add --allow-principal User:viewer --operation Describe --operation DescribeConfigs --cluster
+./kafka-acls.sh $broker --add --allow-principal User:viewer --operation Read --operation DescribeConfigs --topic bank.operations.commands.v1 --topic bank.operations.results.v1
+./kafka-acls.sh $broker --add --allow-principal User:viewer --operation Describe --group bank --group game
